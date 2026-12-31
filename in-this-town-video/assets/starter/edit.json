@@ -1,0 +1,38 @@
+{
+ "duration": 43.2,
+ "lines": [
+  {"file": "line1-320k.wav", "in": 0, "out": 4.9, "at": 0.15},
+  {"file": "main.mp3", "in": 5.24, "out": 6.82, "at": 7.75},
+  {"file": "line2-naturally.wav", "in": 0, "out": 4.65, "at": 9.66},
+  {"file": "main.mp3", "in": 12.05, "out": 16.14, "at": 16.3},
+  {"file": "main.mp3", "in": 16.48, "out": 17.52, "at": 20.7},
+  {"file": "main.mp3", "in": 17.72, "out": 18.68, "at": 22.05},
+  {"file": "main.mp3", "in": 18.9, "out": 20.3, "at": 23.3},
+  {"file": "main.mp3", "in": 20.63, "out": 22.25, "at": 25.4},
+  {"file": "main.mp3", "in": 22.62, "out": 26.47, "at": 30.6},
+  {"file": "main.mp3", "in": 26.88, "out": 29.88, "at": 34.8},
+  {"file": "main.mp3", "in": 30.24, "out": 31.85, "at": 38.1}
+ ],
+ "caption_fix": {"Literally": "naturally", "262": "$262"},
+ "keep_case": ["COBOL", "California"],
+ "huss": [5.16, 5.96, 6.78, 27.36, 28.16, 28.98, {"at": 41.96, "quiet": true}],
+ "sounds": [
+  {"file": "huss-raw.mp3", "at": 5.1, "vol": 1.15},
+  {"file": "huss-raw.mp3", "at": 27.3, "vol": 1.15},
+  {"file": "huss-raw.mp3", "at": 41.9, "vol": 0.5, "out": 0.8},
+  {"file": "sfx/night.wav", "at": 0, "vol": 0.3, "out": 5.1, "fade_in": 0.3, "fade_out": 0.1},
+  {"file": "sfx/night.wav", "at": 25.0, "vol": 0.22, "out": 2.3, "fade_in": 0.1, "fade_out": 0.1},
+  {"file": "sfx/mainframe-room.wav", "at": 5.1, "vol": 0.2, "out": 2.5, "fade_in": 0.03, "fade_out": 0.05},
+  {"file": "sfx/mainframe-room.wav", "at": 9.6, "vol": 0.2, "out": 2.5, "fade_in": 0.03, "fade_out": 0.05},
+  {"file": "sfx/mainframe-room.wav", "at": 27.3, "vol": 0.2, "out": 2.5, "fade_in": 0.03, "fade_out": 0.05},
+  {"file": "sfx/mainframe-room.wav", "at": 39.9, "vol": 0.2, "out": 3.3, "fade_in": 0.03, "fade_out": 0.05},
+  {"file": "sfx/sign.wav", "at": 7.6, "vol": 0.45},
+  {"file": "sfx/printer.wav", "at": 9.65, "vol": 0.16, "out": 2.4},
+  {"file": "sfx/construction.wav", "at": 14.2, "vol": 0.5, "out": 2.0, "fade_in": 0.01, "fade_out": 0.1},
+  {"file": "sfx/counter.wav", "at": 16.2, "vol": 0.28, "out": 2.3, "fade_in": 0.01, "fade_out": 0.1},
+  {"file": "sfx/money.wav", "at": 20.75, "vol": 0.4},
+  {"file": "sfx/coin.wav", "at": 22.33, "vol": 0.6},
+  {"file": "sfx/door.wav", "at": 24.0, "vol": 0.6},
+  {"file": "sfx/powerdown.wav", "at": 25.3, "vol": 0.4}
+ ]
+}

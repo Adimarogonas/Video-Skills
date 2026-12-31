@@ -1,0 +1,9 @@
+{
+  "name": "in-this-town-scene",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^24.43.1",
+    "three": "^0.188.0"
+  }
+}

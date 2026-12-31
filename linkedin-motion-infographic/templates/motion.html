@@ -1,0 +1,289 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!--
+  LinkedIn motion infographic template (1200x1200, 20s at 30fps).
+  Edit ONLY the CONFIG block in the <script>. Assets must sit next to this file:
+    logo.png  room.jpg (full photo)  fg.png (cut-out foreground, RGBA, 3600x2400)
+    plate.jpg (photo with foreground painted out)  paper.jpg (high-passed paper texture)
+  Serve the folder over http (canvas getImageData fails on file://) and call render(T).
+-->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:1200px;overflow:hidden;background:var(--bg)}
+:root{--bg:#0E1116;--ink:#FDF1DF;--acc:#47A27B;--acc2:#5BC495;--tile:#161A21;--line:#262B33;--mute:#C9C2B6;--src:#7D8590}
+body{font-family:'Inter',sans-serif;color:var(--ink)}
+#cam{position:absolute;inset:-24px;width:1248px;height:1248px}
+#stage{position:absolute;left:24px;top:24px;width:1200px;height:1200px;overflow:hidden;background:var(--bg)}
+.abs{position:absolute}
+.brand{left:84px;top:80px;display:flex;align-items:center;gap:20px}
+.brand img{width:62px;height:62px}
+.brand span{font-weight:700;letter-spacing:4px;font-size:22px}
+.kicker{left:84px;top:236px;color:var(--acc);font-weight:600;letter-spacing:2.5px;font-size:23px;text-transform:uppercase}
+.h1{left:84px;font-family:'Inter Display','Inter',sans-serif;font-weight:800;font-size:66px;line-height:1.1;letter-spacing:-1.2px;white-space:nowrap}
+.w{display:inline-block}
+#l1{top:290px}#l2{top:366px}
+#emph{color:var(--acc2);position:relative}
+#uline{position:absolute;left:0;bottom:-6px;height:6px;background:var(--acc2);width:0;border-radius:3px}
+.tiles{left:84px;right:84px;top:560px;display:flex;gap:24px}
+.tile{flex:1;background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:36px 34px;height:300px}
+.tile.hi{border-color:var(--acc)}
+.num{font-family:'Inter Display','Inter',sans-serif;font-weight:800;font-size:96px;letter-spacing:-3px;line-height:1}
+.tile.hi .num{color:var(--acc2)}
+.lab{margin-top:28px;font-size:25px;line-height:1.4;color:var(--mute)}
+#photo{left:0;top:0;width:1200px;height:1200px}
+#zoom{position:absolute;left:0;top:0;width:1200px;height:1200px;transform-origin:0 0}
+.q{position:absolute;width:600px;height:600px}
+.face{position:absolute;inset:0;background-size:1800px 1200px}
+.back{position:absolute;inset:0;display:none;background:linear-gradient(135deg,#F1E9DC,#D9CFBF);box-shadow:inset 0 0 60px rgba(0,0,0,.18)}
+.shade{position:absolute;inset:0;pointer-events:none}
+.crease{position:absolute;background:rgba(0,0,0,.35)}
+#layers{position:absolute;inset:0;visibility:hidden}
+#bgL,#fgW{position:absolute;left:0;top:0;width:1200px;height:1200px;transform-origin:0 0}
+#bgL i{position:absolute;top:0;width:1800px;height:1200px;background-size:1800px 1200px}
+#fgC{position:absolute;top:0;width:1800px;height:1200px}
+#paper{position:absolute;inset:0;pointer-events:none;background:url(paper.jpg) center/cover;mix-blend-mode:overlay;opacity:0}
+#flick{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0}
+#dimmer{position:absolute;inset:0;pointer-events:none;background:var(--bg);opacity:0}
+#leak{position:absolute;pointer-events:none;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,120,.35),rgba(255,190,120,0) 65%);mix-blend-mode:screen;opacity:0}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+.scr{position:absolute;width:1.5px;background:rgba(255,255,255,.55);opacity:0}
+#ov{position:absolute;inset:0;overflow:visible}
+.note{position:absolute;width:470px;background:rgba(14,17,22,.9);border:1px solid #2C323B;border-radius:16px;padding:30px 32px;opacity:0}
+.note .k{color:var(--acc);font-weight:600;letter-spacing:2.5px;font-size:18px;text-transform:uppercase}
+.note .tx{margin-top:14px;font-size:31px;line-height:1.36;font-weight:500}
+.note .tx b{font-weight:800;color:var(--acc2)}
+#end{inset:0;background:var(--bg);opacity:0}
+#end .t1{left:84px;top:330px;font-family:'Inter Display','Inter',sans-serif;font-weight:800;font-size:64px;line-height:1.12;letter-spacing:-1.2px;width:1030px}
+#end .t3{left:84px;top:505px;width:1000px;font-size:32px;line-height:1.4;color:var(--mute)}
+#end .t2{left:84px;top:650px;font-size:36px;line-height:1.35;color:var(--acc2);width:1000px}
+#end .src{left:84px;bottom:72px;font-size:16px;line-height:1.5;color:var(--src);width:1030px}
+</style></head><body>
+<div id="cam"><div id="stage">
+  <div id="intro" class="abs" style="inset:0">
+    <div class="abs brand" id="brand"><img src="logo.png"><span id="bname"></span></div>
+    <div class="abs kicker" id="kick"></div>
+    <div class="abs h1" id="l1"></div>
+    <div class="abs h1" id="l2"></div>
+    <div class="abs tiles" id="tiles"></div>
+  </div>
+  <div id="photo" class="abs">
+    <div id="zoom">
+      <div class="q" id="qTL" style="left:0;top:0"><div class="face"></div><div class="back"></div><div class="shade"></div></div>
+      <div class="q" id="qTR" style="left:600px;top:0;transform-origin:0 50%"><div class="face"></div><div class="back"></div><div class="shade"></div></div>
+      <div class="q" id="qBL" style="left:0;top:600px;transform-origin:50% 0"><div class="face"></div><div class="back"></div><div class="shade"></div></div>
+      <div class="q" id="qBR" style="left:600px;top:600px;transform-origin:50% 0"><div class="face"></div><div class="back"></div><div class="shade"></div></div>
+    </div>
+    <div id="layers"><div id="bgL"><i></i></div><div id="fgW"><canvas id="fgC" width="3600" height="2400"></canvas></div></div>
+    <div id="paper"></div>
+    <div class="crease" id="cv" style="left:599px;top:0;width:2px;height:1200px"></div>
+    <div class="crease" id="ch" style="left:0;top:599px;width:1200px;height:2px"></div>
+    <div id="leak"></div>
+    <div class="scr" id="s1" style="height:420px"></div><div class="scr" id="s2" style="height:260px"></div>
+    <div id="vig"></div>
+    <div id="dimmer"></div>
+    <svg id="ov" width="1200" height="1200">
+      <g id="g1"><rect id="b1" fill="none" stroke="#5BC495" stroke-width="4"/><g id="k1" stroke="#FDF1DF" stroke-width="4" fill="none"></g>
+        <polyline id="ln1" fill="none" stroke="#5BC495" stroke-width="3"/><circle id="d1" r="7" fill="#5BC495"/></g>
+      <g id="g2"><rect id="b2" fill="none" stroke="#5BC495" stroke-width="4"/><g id="k2" stroke="#FDF1DF" stroke-width="4" fill="none"></g>
+        <polyline id="ln2" fill="none" stroke="#5BC495" stroke-width="3"/><circle id="d2" r="7" fill="#5BC495"/></g>
+    </svg>
+    <div class="note" id="n1b"><div class="k" id="nk1"></div><div class="tx" id="tx1"></div></div>
+    <div class="note" id="n2b"><div class="k" id="nk2"></div><div class="tx" id="tx2"></div></div>
+    <div id="flick"></div>
+  </div>
+  <div id="end" class="abs">
+    <div class="abs brand"><img src="logo.png"><span id="bname2"></span></div>
+    <div class="abs kicker" id="kick2"></div>
+    <div class="abs t1" id="e1"></div>
+    <div class="abs t3" id="e3"></div>
+    <div class="abs t2" id="e2"></div>
+    <div class="abs src" id="esrc"></div>
+  </div>
+</div></div>
+<script>
+/* ======================= CONFIG: edit this block per video ======================= */
+const CONFIG = {
+  brand: 'BRAND',          // the post's brand name, shown next to logo.png
+  kicker: 'Price and value · 2026',
+  // Headline: line 1 words, line 2 words; the LAST word of line 2 is the emphasized word
+  // (green, flickers on, underlined) - pick the word the photo section will "explain".
+  line1: ['Luxury','shoppers','still','buy.'],
+  line2: ['They','skip','prices','that','feel','unearned.'],
+  // Up to 2 stat tiles. Numbers count up from 0. First tile gets the green border.
+  stats: [
+    {prefix:'~', value:70, suffix:'%', label:'of luxury consumers skipped a purchase in the past year because the price felt unjustified'},
+    {prefix:'',  value:50, suffix:'%+', label:'of them stayed in luxury and bought a different piece'}
+  ],
+  photo: {
+    offsetX: -60,          // photo is drawn 1800x1200; this shifts it left so the subject is framed
+    swayTop: 1240,         // fg.png rows (of 2400) where garment sway starts (just below hangers)
+    swayFull: 2300,        // row where sway reaches full strength (hems)
+    swayXmax: 0.765        // fraction of fg width that sways (exclude mirrors, fixtures to the right)
+  },
+  // Two zoom beats. target = box around a detail, in 1200-canvas photo coords (unzoomed,
+  // after offsetX). cam = where the camera lands: photo point (cx,cy) shown at screen (sx,sy).
+  // note = position of the text card in screen px; side = which side of the box the leader leaves from.
+  beats: [
+    { label:'Workmanship',
+      text:'Logo visibility consistently ranks at the bottom when customers are deciding to buy. People care more about the workmanship and design.',
+      highlight:'workmanship and design',
+      target:{x:200,y:828,w:110,h:130}, cam:{cx:255,cy:893,scale:2.5,sx:330,sy:640},
+      note:{left:650,top:150}, side:'r' },
+    { label:'Fabric',
+      text:'Fabric is part of how customers judge a price. In 2026, 82% said they’d choose natural fibers over synthetics, and 67% would pay more for them.',
+      highlight:'natural fibers',
+      target:{x:655,y:640,w:96,h:96}, cam:{cx:703,cy:688,scale:2.6,sx:860,sy:700},
+      note:{left:80,top:150}, side:'l' }
+  ],
+  end: {
+    takeaway: 'Craftsmanship and timelessness carry the price.',
+    context:  'Customers share information faster than ever through social media and are quicker to scrutinize.',
+    question: 'Which pieces on your floor explain their price best?',
+    sources:  'Sources: BCG x Altagamma, True-Luxury Global Consumer Insights 2026 (10,000+ consumers, 11 markets), July 7, 2026;<br>Woolmark and Ipsos natural fibre consumer research (US, France, Germany, Italy, China), Oct 2026.'
+  }
+};
+/* ===================== end CONFIG (no edits needed below) ===================== */
+
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const lerp=(a,b,k)=>a+(b-a)*k;
+function hash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+
+// ---- build DOM from CONFIG
+$('bname').textContent=$('bname2').textContent=CONFIG.brand;
+$('kick').textContent=$('kick2').textContent=CONFIG.kicker;
+$('l1').innerHTML=CONFIG.line1.map((w,i)=>`<span class="w" id="l1w${i}">${w}</span>`).join(' ');
+const L2=CONFIG.line2.slice(0,-1), EMPH=CONFIG.line2[CONFIG.line2.length-1];
+$('l2').innerHTML=L2.map((w,i)=>`<span class="w" id="l2w${i}">${w}</span>`).join(' ')+` <span class="w" id="emph">${EMPH}<i id="uline"></i></span>`;
+$('tiles').innerHTML=CONFIG.stats.map((s,i)=>`<div class="tile${i==0?' hi':''}" id="t${i+1}"><div class="num" id="n${i+1}">0</div><div class="lab">${s.label}</div></div>`).join('');
+CONFIG.beats.forEach((b,i)=>{const n=$('n'+(i+1)+'b');n.style.left=b.note.left+'px';n.style.top=b.note.top+'px';$('nk'+(i+1)).textContent=b.label});
+$('e1').innerHTML=CONFIG.end.takeaway;$('e3').innerHTML=CONFIG.end.context;$('e2').innerHTML=CONFIG.end.question;$('esrc').innerHTML=CONFIG.end.sources;
+const OX=CONFIG.photo.offsetX;
+[['qTL',0,0],['qTR',600,0],['qBL',0,600],['qBR',600,600]].forEach(([id,x,y])=>{const f=$(id).querySelector('.face');f.style.backgroundImage='url(room.jpg)';f.style.backgroundPosition=`${OX-x}px ${-y}px`});
+const bi=$('bgL').querySelector('i');bi.style.left=OX+'px';bi.style.backgroundImage='url(plate.jpg)';$('fgC').style.left=OX+'px';
+
+function wordIn(id,t,a){const e=$(id);if(!e)return;const k=eo(p(t,a,a+.45));e.style.opacity=k;e.style.transform=`translateY(${(1-k)*34}px)`}
+// camera keyframes in design time: [time, cx, cy, scale, sx, sy]
+const B0=CONFIG.beats[0].cam,B1=CONFIG.beats[1].cam;
+const K=[[7.6,600,600,1,600,600],[8.0,600,600,1,600,600],[9.4,B0.cx,B0.cy,B0.scale,B0.sx,B0.sy],[14.8,B0.cx,B0.cy,B0.scale+.12,B0.sx,B0.sy],
+         [15.9,600,600,1.05,600,600],[16.4,600,600,1.05,600,600],[17.6,B1.cx,B1.cy,B1.scale,B1.sx,B1.sy],[22.6,B1.cx,B1.cy,B1.scale+.12,B1.sx,B1.sy],[23.6,600,600,1,600,600]];
+function camAt(t){if(t<=K[0][0])return K[0];for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b[0]){const k=eio(p(t,a[0],b[0]));return a.map((v,j)=>lerp(v,b[j],k))}}return K[K.length-1]}
+function corners(g,x,y,w,h,c){g.innerHTML=`<path d="M${x-c} ${y+c} V${y-c} H${x+c}"/><path d="M${x+w-c} ${y-c} H${x+w+c} V${y+c}"/><path d="M${x+w+c} ${y+h-c} V${y+h+c} H${x+w-c}"/><path d="M${x+c} ${y+h+c} H${x-c} V${y+h-c}"/>`}
+
+// ---- foreground canvas with garment sway (per-pixel displacement)
+const FW=3600,FH=2400,XM=Math.round(FW*CONFIG.photo.swayXmax),Y0=CONFIG.photo.swayTop,Y1=CONFIG.photo.swayFull;
+let SRC=null,DST=null,IMD=null,CTX=null;window.ready=false;
+const fimg=new Image();fimg.onload=()=>{const oc=document.createElement('canvas');oc.width=FW;oc.height=FH;const o=oc.getContext('2d');o.drawImage(fimg,0,0);
+  const sd=o.getImageData(0,0,FW,FH);SRC=new Uint32Array(sd.data.buffer.slice(0));CTX=$('fgC').getContext('2d');IMD=CTX.createImageData(FW,FH);DST=new Uint32Array(IMD.data.buffer);DST.set(SRC);CTX.putImageData(IMD,0,0);window.ready=true};
+fimg.src='fg.png';
+function sway(t,k){ if(!SRC)return;
+  for(let y=Y0;y<FH;y++){const a=k*Math.min(1,Math.max(0,(y-Y0)/(Y1-Y0)));const row=y*FW;
+    if(a<=0){DST.set(SRC.subarray(row,row+XM),row);continue}
+    const ph1=t*1.25+y*0.0045, ph2=t*2.05+y*0.011+1.1;
+    for(let x=0;x<XM;x++){
+      const dx=Math.round(a*(4.2*Math.sin(ph1+x*0.0021)+1.8*Math.sin(ph2-x*0.0047)));
+      const dy=Math.round(a*1.4*Math.sin(t*1.6+x*0.003+y*0.002));
+      let sx=x+dx,sy=y+dy; if(sx<0)sx=0;else if(sx>=FW)sx=FW-1; if(sy>=FH)sy=FH-1;
+      DST[row+x]=SRC[sy*FW+sx]}}
+  CTX.putImageData(IMD,0,0,0,Y0-10,XM,FH-Y0+10)}
+
+// ---- output time T (0-20s) -> design time t (0-26.5s), piecewise linear.
+// Edit WARP to retime sections; the audio cue sheet in scripts/mix_audio.py uses OUTPUT time.
+const WARP=[[0,0],[4.0,5.0],[4.6,6.0],[5.8,7.6],[6.8,9.4],[7.8,11.0],[10.1,13.8],[11.0,14.6],[11.6,17.6],[12.5,19.2],[14.9,22.0],[16.0,22.6],[17.0,24.4],[20.0,26.5]];
+const DURATION=WARP[WARP.length-1][0];
+function warp(T){for(let i=0;i<WARP.length-1;i++){const a=WARP[i],b=WARP[i+1];if(T<=b[0])return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0])}return WARP[WARP.length-1][1]}
+
+window.render=function(T){
+  const t=warp(T), f=Math.round(T*30);
+  // handheld shake only after the photo has unfolded (intro stays steady)
+  const sk=eo(p(t,7.6,8.4))*(1-p(t,23.6,24.0));
+  const sx=sk*(2.2*Math.sin(T*5.1)+1.3*Math.sin(T*11.7+1.3)+.6*Math.sin(T*23.3+.4));
+  const sy=sk*(1.8*Math.sin(T*4.3+2.1)+1.2*Math.sin(T*13.9+.7)+.5*Math.sin(T*27.1+2.2));
+  const sr=sk*(.12*Math.sin(T*3.7+.5)+.06*Math.sin(T*9.2));
+  $('cam').style.transform=`translate(${sx}px,${sy}px) rotate(${sr}deg)`;
+  // INTRO
+  wordIn('brand',t,0); wordIn('kick',t,.2);
+  CONFIG.line1.forEach((_,i)=>wordIn('l1w'+i,t,.4+i*.14));
+  L2.forEach((_,i)=>wordIn('l2w'+i,t,1.3+i*.12));
+  wordIn('emph',t,2.0);
+  const uf=t>2.0&&t<2.7?(hash(f)>.45?1:.35):1; $('emph').style.opacity=eo(p(t,2.0,2.45))*uf;
+  $('uline').style.width=(eio(p(t,2.5,3.0))*100)+'%';
+  CONFIG.stats.forEach((s,i)=>{const a=3.0+i*.3,k=eo(p(t,a,a+.5));const el=$('t'+(i+1));el.style.opacity=k;el.style.transform=`translateY(${(1-k)*40}px)`;
+    $('n'+(i+1)).textContent=s.prefix+Math.round(s.value*eo(p(t,a+.1,a+1.2)))+s.suffix});
+  const dim=1-.8*eio(p(t,5.3,5.8));
+  ['brand','kick'].forEach(id=>$(id).style.opacity=parseFloat($(id).style.opacity)*dim);
+  ['l1','tiles'].forEach(id=>$(id).style.opacity=dim);
+  L2.forEach((_,i)=>{const e=$('l2w'+i);e.style.opacity=parseFloat(e.style.opacity)*dim});
+  $('intro').style.opacity=1-p(t,6.2,6.4);
+  // PHOTO paper unfold
+  const show=t>=6.0;$('photo').style.visibility=show?'visible':'hidden';
+  const u1=eio(p(t,6.3,6.95)), u2=eio(p(t,6.9,7.6));
+  const ps=.62+.38*eio(p(t,6.0,7.6));
+  $('photo').style.opacity=eo(p(t,6.0,6.35));
+  const aR=-180*(1-u1), aB=180*(1-u2);
+  $('qTR').style.transform=`perspective(2200px) rotateY(${aR}deg)`;
+  $('qBL').style.transform=$('qBR').style.transform=`perspective(2200px) rotateX(${aB}deg)`;
+  const flip=(q,bk)=>{q.querySelector('.face').style.display=bk?'none':'block';q.querySelector('.back').style.display=bk?'block':'none'};
+  flip($('qTR'),Math.abs(aR)>90); flip($('qBL'),aB>90); flip($('qBR'),aB>90);
+  $('qTR').style.visibility=u1>0?'visible':'hidden';
+  $('qBL').style.visibility=$('qBR').style.visibility=u2>0?'visible':'hidden';
+  $('qTR').querySelector('.shade').style.background=`rgba(0,0,0,${.3*(1-u1)})`;
+  [$('qBL'),$('qBR')].forEach(q=>q.querySelector('.shade').style.background=`linear-gradient(180deg,rgba(0,0,0,${.3*(1-u2)}),rgba(0,0,0,${.12*(1-u2)}))`);
+  $('qTL').querySelector('.shade').style.background=`rgba(0,0,0,${.15*(1-u2)})`;
+  const cr=(1-p(t,7.6,9.0))*.8+.15; $('cv').style.opacity=u1>.98?cr:0; $('ch').style.opacity=u2>.98?cr:0;
+  // camera: folded sheet before 7.6, then parallax layers
+  let s,ox,oy;
+  const live=t>=7.6; $('zoom').style.visibility=live?'hidden':'visible'; $('layers').style.visibility=live?'visible':'hidden';
+  if(!live){s=ps;ox=(1-ps)*600;oy=(1-ps)*600;$('zoom').style.transform=`translate(${ox}px,${oy}px) scale(${s})`}
+  else{
+    const c=camAt(t), r=eio(p(t,7.6,8.6)), kb=1+.06*r;
+    const Dx=r*(16*Math.sin(T*.52)+6*Math.sin(T*1.13+.8)), Dy=r*(9*Math.sin(T*.41+1.2)+4*Math.sin(T*.97));
+    s=c[3]*kb; ox=c[4]-c[1]*s+Dx; oy=c[5]-c[2]*s+Dy;
+    const sb=(1+(c[3]-1)*.82)*kb; const obx=c[4]-c[1]*sb+Dx*.3, oby=c[5]-c[2]*sb+Dy*.3;
+    $('fgW').style.transform=`translate(${ox}px,${oy}px) scale(${s})`;
+    $('bgL').style.transform=`translate(${obx}px,${oby}px) scale(${sb})`;
+    sway(T,eo(p(t,7.6,8.8)));
+  }
+  $('paper').style.opacity=.4*eo(p(t,6.0,6.6));
+  $('dimmer').style.opacity=.28*(eo(p(t,10.0,10.5))*(1-p(t,14.6,15.2))+eo(p(t,18.2,18.7))*(1-p(t,22.6,23.2)));
+  // annotation beats: box draws, leader line runs to the note, note loads, text types
+  const timing=[{b0:9.5,b1:10.3,l0:10.3,l1:10.9,w0:11.0,w1:13.8,out:14.6},{b0:17.7,b1:18.5,l0:18.5,l1:19.1,w0:19.2,w1:22.0,out:22.6}];
+  CONFIG.beats.forEach((B,i)=>{const n=i+1,tm=timing[i];
+    const x=ox+B.target.x*s,y=oy+B.target.y*s,w=B.target.w*s,h=B.target.h*s,per=2*(w+h);
+    const fade=1-p(t,tm.out,tm.out+.5);
+    const r=$('b'+n);r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);
+    r.setAttribute('stroke-dasharray',per);r.setAttribute('stroke-dashoffset',per*(1-eio(p(t,tm.b0,tm.b1))));
+    const fl=(t>tm.b0&&t<tm.b1+.4&&hash(f+n*13)<.3)?.3:1;
+    $('g'+n).style.opacity=(t<tm.b0?0:1)*fade*fl;
+    corners($('k'+n),x-10,y-10,w+20,h+20,22); $('k'+n).setAttribute('opacity',eo(p(t,tm.b1-.1,tm.b1+.3)));
+    const note=$('n'+n+'b');
+    const sxp=B.side=='r'?x+w:x, syp=y+h/2, ex=B.side=='r'?B.note.left:B.note.left+470, ey=B.note.top+60, mx=B.side=='r'?ex-60:ex+60;
+    const pts=[[sxp,syp],[mx,syp],[mx,ey],[ex,ey]];
+    const seg=pts.slice(1).map((q,j)=>Math.hypot(q[0]-pts[j][0],q[1]-pts[j][1])),L=seg.reduce((a,b)=>a+b,0);
+    let rem=L*eio(p(t,tm.l0,tm.l1)),out=[pts[0]];
+    for(let j=0;j<seg.length&&rem>0;j++){const k=Math.min(1,rem/seg[j]);out.push([lerp(pts[j][0],pts[j+1][0],k),lerp(pts[j][1],pts[j+1][1],k)]);rem-=seg[j]}
+    $('ln'+n).setAttribute('points',out.map(q=>q.join(',')).join(' '));
+    const dEnd=out[out.length-1];$('d'+n).setAttribute('cx',dEnd[0]);$('d'+n).setAttribute('cy',dEnd[1]);$('d'+n).setAttribute('opacity',t>tm.l0?1:0);
+    const nk=eo(p(t,tm.l1-.1,tm.l1+.3));
+    note.style.opacity=nk*fade*((t>tm.l1-.1&&t<tm.l1+.5&&hash(f+n*29)<.35)?.4:1);
+    note.style.transform=`translateY(${(1-nk)*14}px)`;
+    const cnt=Math.floor(B.text.length*p(t,tm.w0,tm.w1));const shown=B.text.slice(0,cnt);
+    const hi=B.text.indexOf(B.highlight);
+    let html=shown; if(hi>=0&&cnt>hi){const e=Math.min(cnt,hi+B.highlight.length);html=shown.slice(0,hi)+'<b>'+shown.slice(hi,e)+'</b>'+shown.slice(e)}
+    const caret=(t>tm.w0-.3&&t<tm.w1+.6&&(f%16<8))?'<span style="color:#5BC495">▍</span>':'';
+    $('tx'+n).innerHTML=html+caret;
+  });
+  // film flicker, light leak, scratches over the photo
+  $('flick').style.opacity=show&&hash(f*1.7)<.07?.05+.05*hash(f):0;
+  $('leak').style.opacity=show?(.45+.35*Math.sin(T*1.9)+.2*Math.sin(T*5.3))*eo(p(t,7.2,8.2)):0;
+  $('leak').style.left=(700+120*Math.sin(T*.6))+'px';$('leak').style.top=(-250+80*Math.cos(T*.5))+'px';
+  [['s1',2],['s2',5]].forEach(([id,k])=>{const on=show&&hash(f+k*31)<.12;$(id).style.opacity=on?.5:0;$(id).style.left=(100+hash(f+k)*1000)+'px';$(id).style.top=(hash(f+k*3)*700)+'px'});
+  // END card
+  $('end').style.opacity=eio(p(t,23.8,24.4));
+  wordIn('e1',t,24.1); wordIn('e3',t,24.55); wordIn('e2',t,25.0);
+  if(t<24.1)$('e1').style.opacity=0;
+};
+window.render(0);
+</script></body></html>
